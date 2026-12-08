@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-webqq-official",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "官方 QQ 机器人版 WebQQ 聊天客户端，支持群聊、私聊、频道消息收发、Markdown 与被动回复窗口提示",
   "main": "./lib/index.js",
