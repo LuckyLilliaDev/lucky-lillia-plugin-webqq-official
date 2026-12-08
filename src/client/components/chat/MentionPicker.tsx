@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Crown, Shield, Users } from 'lucide-react'
 import type { OfficialMember } from '../../../shared/types'
 import { shortId } from '../../utils/format'
+import { markScrolling } from '../../utils/scrollbar'
 
 export interface MentionSelection {
   userId?: string
@@ -149,7 +150,8 @@ export const MentionPicker: React.FC<MentionPickerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="absolute bottom-full left-0 mb-2 z-50 glass glass-thick glass-dense r-card glass-pop origin-bottom-left overflow-hidden min-w-[240px] max-w-[320px]"
+      className="absolute bottom-full left-0 mb-2 z-50 glass glass-thick glass-dense r-card glass-pop origin-bottom-left overflow-hidden min-w-[240px]"
+      style={{ maxWidth: 'min(320px, calc(100vw - 1.5rem))' }}
     >
       <div className="px-3 py-1.5 text-[11px] text-theme-hint hairline-b flex items-center justify-between gap-2">
         <span className="whitespace-nowrap">选择 @ 提及对象</span>
@@ -160,7 +162,7 @@ export const MentionPicker: React.FC<MentionPickerProps> = ({
           {query ? '没有匹配的成员' : '暂无已记录成员'}
         </div>
       ) : (
-        <div className="max-h-[220px] overflow-y-auto py-1">
+        <div className="max-h-[220px] overflow-y-auto py-1 webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
           {entries.map((entry, index) => {
             const isSelected = index === selectedIndex
             if (entry.kind === 'all') {

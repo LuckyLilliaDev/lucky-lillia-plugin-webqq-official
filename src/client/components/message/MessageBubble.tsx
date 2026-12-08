@@ -8,6 +8,7 @@ import type {
 } from '../../../shared/types'
 import { getReactionEmojiUrl, reactionEmojiChar } from '../../utils/faceData'
 import { formatMsgTime, shortId } from '../../utils/format'
+import { useLongPress } from '../../utils/longPress'
 import { KeyboardElement } from './KeyboardElement'
 import {
   getQuotePreviewText,
@@ -22,7 +23,7 @@ export interface MessageBubbleProps {
   allMessages: OfficialMessage[]
   isHighlighted?: boolean
   passiveTarget?: PassiveTargetItem
-  onContextMenu: (e: React.MouseEvent, message: OfficialMessage) => void
+  onContextMenu: (e: { clientX: number; clientY: number }, message: OfficialMessage) => void
   onAvatarContextMenu: (e: React.MouseEvent, message: OfficialMessage) => void
   onQuickReply: (message: OfficialMessage) => void
   onQuickReactionPicker?: (e: React.MouseEvent, message: OfficialMessage) => void
@@ -263,9 +264,14 @@ export const MessageBubble = memo<MessageBubbleProps>(
     const sendModeInfo = message.isSelf && message.sendMode ? SEND_MODE_BADGE[message.sendMode] : null
     const hasBubbleBody = bodyElements.length > 0 || Boolean(quoteMsgId) || Boolean(message.content)
 
+    const bubbleLongPress = useLongPress({
+      onLongPress: (point) => onContextMenu(point, message),
+    })
+
     const handleBubbleContextMenu = (e: React.MouseEvent) => {
       e.preventDefault()
       e.stopPropagation()
+      if (bubbleLongPress.wasRecentlyTriggered()) return
       onContextMenu(e, message)
     }
 
@@ -304,17 +310,17 @@ export const MessageBubble = memo<MessageBubbleProps>(
         <div
           className={`flex flex-col ${
             message.isSelf ? 'items-end' : 'items-start'
-          } max-w-[calc(100%-52px)] md:max-w-[74%] min-w-0`}
+          } max-w-[calc(100%-40px)] md:max-w-[74%] min-w-0`}
         >
           {/* Sender header */}
           <div
-            className={`flex items-center flex-wrap gap-1.5 mb-1 max-w-full ${
+            className={`flex items-center gap-1 md:gap-1.5 mb-1 max-w-full min-w-0 ${
               message.isSelf ? 'flex-row-reverse' : ''
             }`}
           >
             <span
-              className="text-xs text-theme-hint truncate max-w-[200px] cursor-pointer hover:text-theme-secondary transition-colors"
-              title={message.senderId}
+              className="text-xs text-theme-hint truncate min-w-0 cursor-pointer hover:text-theme-secondary transition-colors"
+              title={displayName}
               onContextMenu={handleAvatarRightClick}
             >
               {displayName}
@@ -322,7 +328,7 @@ export const MessageBubble = memo<MessageBubbleProps>(
             {renderRoleBadge(message.senderRole)}
             {sendModeInfo && (
               <span
-                className="text-[10px] leading-none px-1.5 py-0.5 r-capsule font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
+                className="text-[10px] leading-none px-1 md:px-1.5 py-0.5 r-capsule font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
                 title={
                   message.passiveMsgId
                     ? `${sendModeInfo.title}\nmsg_id: ${message.passiveMsgId}`
@@ -336,7 +342,7 @@ export const MessageBubble = memo<MessageBubbleProps>(
 
           {/* Bubble + quick hover action row */}
           <div
-            className={`flex items-end gap-1.5 max-w-full ${
+            className={`flex items-end gap-1.5 max-w-full min-w-0 ${
               message.isSelf ? 'flex-row-reverse' : ''
             }`}
           >
@@ -344,7 +350,8 @@ export const MessageBubble = memo<MessageBubbleProps>(
               {hasBubbleBody && (
                 <div
                   onContextMenu={handleBubbleContextMenu}
-                  className={`r-card px-3.5 py-2 min-w-[48px] max-w-full break-words overflow-hidden text-sm leading-relaxed transition-opacity ${
+                  {...bubbleLongPress.handlers}
+                  className={`webqq-official-longpress r-card px-3 py-2 md:px-3.5 min-w-[48px] max-w-full break-words overflow-hidden text-sm leading-relaxed transition-opacity ${
                     message.isSelf
                       ? 'fill-selected border border-[var(--accent-ring)] text-theme'
                       : 'bg-theme-item border border-theme-divider text-theme'

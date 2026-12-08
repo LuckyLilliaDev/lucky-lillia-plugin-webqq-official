@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { Pin, Pencil, Copy, CheckCheck, Eraser, Trash2, Hash, Users, User, MessageSquare } from 'lucide-react'
 import type { OfficialConversation, OfficialScope } from '../../../shared/types'
 import { formatChatTime, shortId } from '../../utils/format'
+import { useLongPress } from '../../utils/longPress'
+import { Portal } from '../common/Portal'
 
 const SCOPE_LABELS: Record<OfficialScope, string> = {
   group: '群',
@@ -125,9 +126,14 @@ export const ConversationListItem: React.FC<ConversationListItemProps> = ({
       ? `${conversation.guildName} · ${shortId(conversation.peerId)}`
       : shortId(conversation.peerId, 8, 6))
 
+  const longPress = useLongPress({
+    onLongPress: (point) => setMenu({ x: point.clientX, y: point.clientY }),
+  })
+
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    if (longPress.wasRecentlyTriggered()) return
     setMenu({ x: e.clientX, y: e.clientY })
   }
 
@@ -145,9 +151,13 @@ export const ConversationListItem: React.FC<ConversationListItemProps> = ({
   return (
     <>
       <div
-        onClick={onSelect}
+        onClick={() => {
+          if (longPress.wasRecentlyTriggered()) return
+          onSelect()
+        }}
         onContextMenu={handleContextMenu}
-        className={`flex items-center gap-3 px-3 ${compact ? 'py-2' : 'py-2.5'} cursor-pointer transition-colors select-none ${
+        {...longPress.handlers}
+        className={`webqq-official-longpress flex items-center gap-3 px-3 ${compact ? 'py-2' : 'py-2.5'} cursor-pointer transition-colors select-none ${
           isSelected
             ? 'fill-selected'
             : conversation.pinned
@@ -191,8 +201,8 @@ export const ConversationListItem: React.FC<ConversationListItemProps> = ({
         </div>
       </div>
 
-      {menu && createPortal(
-        <>
+      {menu && (
+        <Portal>
           <div
             className="fixed inset-0 z-[80]"
             onClick={closeMenu}
@@ -260,8 +270,7 @@ export const ConversationListItem: React.FC<ConversationListItemProps> = ({
               <span>移除会话</span>
             </button>
           </div>
-        </>,
-        document.body,
+        </Portal>
       )}
     </>
   )
@@ -297,8 +306,8 @@ export const RemarkDialog: React.FC<RemarkDialogProps> = ({ conversation, onClos
     }
   }
 
-  return createPortal(
-    <>
+  return (
+    <Portal>
       <div className="fixed inset-0 z-[80] scrim" onClick={saving ? undefined : onClose} />
       <div className="fixed z-[85] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 glass glass-thick glass-dense r-panel glass-pop p-5 w-80 max-w-[90vw]">
         <div className="font-medium text-theme mb-1">修改会话备注</div>
@@ -336,7 +345,6 @@ export const RemarkDialog: React.FC<RemarkDialogProps> = ({ conversation, onClos
           </button>
         </div>
       </div>
-    </>,
-    document.body,
+    </Portal>
   )
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { X, Users, User, Info, Loader2 } from 'lucide-react'
 import type { CreateChatRequest } from '../../../shared/types'
+import { Portal } from '../common/Portal'
 
 export interface AddChatModalProps {
   open: boolean
@@ -61,8 +61,8 @@ export const AddChatModal: React.FC<AddChatModalProps> = ({ open, onClose, onSub
     }
   }
 
-  return createPortal(
-    <>
+  return (
+    <Portal>
       <div className="fixed inset-0 z-[70] scrim" onClick={submitting ? undefined : onClose} />
       <div
         className="fixed z-[75] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 glass glass-thick glass-dense r-panel glass-pop w-[420px] max-w-[92vw] overflow-hidden"
@@ -183,8 +183,7 @@ export const AddChatModal: React.FC<AddChatModalProps> = ({ open, onClose, onSub
           </div>
         </form>
       </div>
-    </>,
-    document.body,
+    </Portal>
   )
 }
 

@@ -273,16 +273,16 @@ export const WebQQOfficialPage: React.FC = () => {
   }, [selectedConversation, kickMember])
 
   const containerHeightClass = fullscreen
-    ? 'h-[calc(100vh-16px)]'
-    : 'h-[calc(100vh-80px)] md:h-[calc(100vh-120px)]'
+    ? 'webqq-official-shell-fullscreen'
+    : 'webqq-official-shell-normal'
 
   return (
     <>
-      <div ref={shellRef} className={`relative flex ${containerHeightClass} glass glass-regular rounded-none md:r-panel overflow-hidden`}>
+      <div ref={shellRef} className={`webqq-official-shell relative flex ${containerHeightClass} glass glass-regular rounded-none md:rounded-[var(--r-panel)] -m-4 md:m-0 overflow-hidden`}>
         {/* 左侧联系人 / 会话侧边栏 */}
         <div
-          className={`w-full md:w-72 md:hairline-r flex-shrink-0 ${
-            showChatOnMobile ? 'hidden md:block' : 'block'
+          className={`w-full md:w-72 md:border-r md:border-[var(--hairline)] flex-shrink-0 flex-col h-full min-h-0 ${
+            showChatOnMobile ? 'hidden md:flex' : 'flex'
           }`}
         >
           <ContactList
@@ -332,7 +332,7 @@ export const WebQQOfficialPage: React.FC = () => {
 
         {/* 中央聊天窗口 */}
         <div
-          className={`flex-1 flex flex-col min-w-0 ${
+          className={`flex-1 flex-col min-w-0 h-full min-h-0 ${
             showChatOnMobile ? 'flex' : 'hidden md:flex'
           }`}
         >
@@ -399,13 +399,13 @@ export const WebQQOfficialPage: React.FC = () => {
         {/* 右侧会话详情 / 被动窗口 / 成员面板：宽屏内联三栏，窄容器（<1100px）转为右侧滑出抽屉避免挤压聊天窗 */}
         {showInfoPanel && selectedConversation && (
           drawerInfoPanel ? (
-            <div className="fixed inset-0 z-50 md:absolute md:inset-0 md:z-40 flex justify-end">
+            <div className="fixed inset-0 h-[100dvh] z-50 md:absolute md:inset-0 md:h-auto md:z-40 flex justify-end">
               <div
                 className="flex-1 scrim"
                 onClick={() => setShowInfoPanel(false)}
                 aria-hidden="true"
               />
-              <div className="w-full sm:w-80 max-w-[90vw] h-full glass glass-thick glass-dense rounded-none hairline-l flex-shrink-0">
+              <div className="w-full sm:w-80 max-w-[90vw] h-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0 glass glass-thick glass-dense rounded-none hairline-l flex-shrink-0">
                 <ChatInfoPanel
                   conversation={selectedConversation}
                   passiveWindow={selectedConversation.passiveWindow}

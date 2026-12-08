@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { X, Download, ZoomIn, ZoomOut, ExternalLink, Loader2 } from 'lucide-react'
 import { showToast, webui } from '../../context'
+import { markScrolling } from '../../utils/scrollbar'
+import { Portal } from './Portal'
 
 export interface ImagePreviewModalProps {
   url: string | null
@@ -72,18 +73,20 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     }
   }
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center scrim"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title || '图片预览'}
-    >
+  return (
+    <Portal>
       <div
-        className="absolute top-4 right-4 flex items-center gap-2 z-10"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[10000] flex items-center justify-center scrim"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || '图片预览'}
       >
+        <div
+          className="absolute right-4 flex items-center gap-2 z-10"
+          style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
+          onClick={(e) => e.stopPropagation()}
+        >
         <button
           type="button"
           onClick={() => setZoomed(z => !z)}
@@ -112,7 +115,8 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
       </div>
 
       <div
-        className="max-w-[94vw] max-h-[92vh] overflow-auto flex items-center justify-center"
+        className="max-w-[94vw] max-h-[92dvh] overflow-auto flex items-center justify-center webqq-official-scroll"
+        onScroll={(e) => markScrolling(e.currentTarget)}
         onClick={(e) => e.stopPropagation()}
       >
         <img
@@ -122,11 +126,11 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
           onClick={() => setZoomed(z => !z)}
           className={zoomed
             ? 'max-w-none max-h-none cursor-zoom-out rounded-lg shadow-2xl'
-            : 'max-w-[90vw] max-h-[90vh] object-contain cursor-zoom-in rounded-lg shadow-2xl'}
+            : 'max-w-[90vw] max-h-[90dvh] object-contain cursor-zoom-in rounded-lg shadow-2xl'}
         />
       </div>
-    </div>,
-    document.body,
+      </div>
+    </Portal>
   )
 }
 
@@ -160,18 +164,20 @@ export const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
 
   if (!url) return null
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center scrim p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title || '视频预览'}
-    >
+  return (
+    <Portal>
       <div
-        className="absolute top-4 right-4 flex items-center gap-2 z-10"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[10000] flex flex-col items-center justify-center scrim p-4"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || '视频预览'}
       >
+        <div
+          className="absolute right-4 flex items-center gap-2 z-10"
+          style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
+          onClick={(e) => e.stopPropagation()}
+        >
         <a
           href={url}
           target="_blank"
@@ -219,12 +225,12 @@ export const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
           controls
           autoPlay
           playsInline
-          className="max-w-[90vw] max-h-[85vh] rounded-lg shadow-2xl"
+          className="max-w-[90vw] max-h-[85dvh] rounded-lg shadow-2xl"
           onClick={(e) => e.stopPropagation()}
           onError={() => setError('视频加载失败，浏览器可能不支持该编码或链接已失效')}
         />
       )}
-    </div>,
-    document.body,
+      </div>
+    </Portal>
   )
 }

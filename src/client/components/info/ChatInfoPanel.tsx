@@ -28,6 +28,7 @@ import type { MembersMeta } from '../../stores/webqqOfficialStore'
 import { formatCountdown, recvSettingLabel, scopeLabel, shortId } from '../../utils/format'
 import { KickDialog, MuteDialog, formatMuteDuration } from '../chat/ChatDialogs'
 import { ConversationAvatar } from '../contact/ListItems'
+import { markScrolling } from '../../utils/scrollbar'
 
 const SOURCE_LABELS: Record<OfficialConversation['source'], string> = {
   event: '事件发现',
@@ -214,7 +215,7 @@ export const ChatInfoPanel: React.FC<ChatInfoPanelProps> = ({
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
         {/* 会话身份与备注 */}
         <section className="rounded-xl bg-theme-item border border-theme-divider p-3.5 space-y-3">
           <div className="flex items-center gap-3">

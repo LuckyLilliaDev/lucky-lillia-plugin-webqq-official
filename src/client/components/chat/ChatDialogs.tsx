@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Code2, Copy, Loader2, UserX, VolumeX, X } from 'lucide-react'
 import type { OfficialMessage, OfficialScope } from '../../../shared/types'
 import { formatMsgTime, scopeLabel, shortId } from '../../utils/format'
+import { markScrolling } from '../../utils/scrollbar'
+import { Portal } from '../common/Portal'
 
 export interface RawMessageJsonDialogProps {
   message: OfficialMessage | null
@@ -58,14 +59,15 @@ export const RawMessageJsonDialog: React.FC<RawMessageJsonDialogProps> = ({
 
   const activeText = tab === 'raw' && hasRawJson ? formattedRaw : formattedNormalized
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="查看消息 JSON"
-    >
+  return (
+    <Portal>
+      <div
+        className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-label="查看消息 JSON"
+      >
       <div
         className="glass glass-thick r-panel glass-pop w-[92vw] max-w-[680px] max-h-[82vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -157,14 +159,14 @@ export const RawMessageJsonDialog: React.FC<RawMessageJsonDialogProps> = ({
         </div>
 
         {/* JSON body */}
-        <div className="flex-1 overflow-auto p-4">
-          <pre className="text-xs font-mono text-theme bg-theme-input border border-theme-divider r-control p-3.5 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed select-text">
+        <div className="flex-1 overflow-auto p-4 webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
+          <pre className="text-xs font-mono text-theme bg-theme-input border border-theme-divider r-control p-3.5 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed select-text webqq-official-scroll">
             {activeText}
           </pre>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </Portal>
   )
 }
 
@@ -301,16 +303,17 @@ export const MuteDialog: React.FC<MuteDialogProps> = ({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
   }
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
-      onClick={() => {
-        if (!submitting) onClose()
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`禁言 ${targetName}`}
-    >
+  return (
+    <Portal>
+      <div
+        className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
+        onClick={() => {
+          if (!submitting) onClose()
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`禁言 ${targetName}`}
+      >
       <div
         className="glass glass-thick glass-dense r-panel glass-pop w-[92vw] max-w-[420px] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -473,8 +476,8 @@ export const MuteDialog: React.FC<MuteDialogProps> = ({
           </div>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </Portal>
   )
 }
 
@@ -523,16 +526,17 @@ export const KickDialog: React.FC<KickDialogProps> = ({
     void onConfirm(isGroup ? permanent : false)
   }
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
-      onClick={() => {
-        if (!submitting) onClose()
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`移出${placeLabel}`}
-    >
+  return (
+    <Portal>
+      <div
+        className="fixed inset-0 z-[9998] flex items-center justify-center scrim p-4"
+        onClick={() => {
+          if (!submitting) onClose()
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`移出${placeLabel}`}
+      >
       <div
         className="glass glass-thick glass-dense r-panel glass-pop w-[92vw] max-w-[400px] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -613,8 +617,8 @@ export const KickDialog: React.FC<KickDialogProps> = ({
           </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </Portal>
   )
 }
 

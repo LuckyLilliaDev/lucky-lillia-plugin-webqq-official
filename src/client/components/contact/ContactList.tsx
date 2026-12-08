@@ -24,6 +24,7 @@ import type { SidebarTab } from '../../stores/webqqOfficialStore'
 import { BotSwitcher } from './BotSwitcher'
 import { ConversationListItem, RemarkDialog } from './ListItems'
 import { NotificationPanel } from './NotificationPanel'
+import { markScrolling } from '../../utils/scrollbar'
 
 export interface ContactListProps {
   bots: OfficialBotInfo[]
@@ -284,7 +285,7 @@ export const ContactList: React.FC<ContactListProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
             {chatsLoading && conversations.length === 0 ? (
               <div className="flex items-center justify-center h-32">
                 <Loader2 size={22} className="animate-spin text-[var(--accent)]" />

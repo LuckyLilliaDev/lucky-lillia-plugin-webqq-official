@@ -16,7 +16,6 @@ import {
   Loader2,
   Maximize2,
   MessageSquareDashed,
-  Minimize2,
   PanelRight,
   Radio,
   RefreshCw,
@@ -34,6 +33,7 @@ import type {
   UploadedMedia,
 } from '../../../shared/types'
 import { showToast } from '../../context'
+import { markScrolling } from '../../utils/scrollbar'
 import {
   formatMsgTime,
   recvSettingLabel,
@@ -539,7 +539,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
   const handleScroll = useCallback(() => {
     const container = parentRef.current
-    if (!container || sortedMessages.length === 0) return
+    if (!container) return
+    markScrolling(container)
+    if (sortedMessages.length === 0) return
     const distanceToBottom = container.scrollHeight - container.scrollTop - container.clientHeight
     const nearBottom = distanceToBottom < 100
     shouldStickBottomRef.current = nearBottom
@@ -788,17 +790,17 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     <MessageRenderContext.Provider value={messageRenderCtx}>
       <MarkdownActionsContext.Provider value={markdownActions}>
         <div ref={chatWindowRef} className="flex flex-col h-full relative min-w-0">
-          {/* Floating Glass Chat Header */}
+          {/* Chat Header: in-flow on mobile so scrolled text never bleeds behind title, floating glass bar on desktop */}
           <div
             ref={headRef}
-            className="absolute top-0 left-0 right-0 z-20 glass-bar hairline-b px-2.5 md:px-4 py-2.5 flex items-center justify-between gap-2"
+            className="relative shrink-0 md:absolute md:top-0 md:left-0 md:right-0 z-20 glass-bar hairline-b px-2 md:px-4 py-2 md:py-2.5 flex items-center justify-between gap-1.5 md:gap-2"
           >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
               {isMobile && onBack && (
                 <button
                   type="button"
                   onClick={onBack}
-                  className="p-1.5 -ml-1 text-theme-muted hover:text-theme hover:bg-theme-item r-inner transition-colors md:hidden cursor-pointer shrink-0"
+                  className="p-1.5 -ml-0.5 text-theme-muted hover:text-theme hover:bg-theme-item r-inner transition-colors md:hidden cursor-pointer shrink-0"
                   title="返回会话列表"
                 >
                   <ArrowLeft size={20} />
@@ -809,7 +811,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
               <div className="min-w-0 flex-1">
                 {/* Top line: name + scope pill + peerId copy chip */}
-                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span
                     className="font-semibold text-sm md:text-[15px] text-theme min-w-0 truncate max-w-full sm:max-w-[280px]"
                     title={hasDistinctRemark ? `${conversation.remark} (${conversation.name})` : displayName}
@@ -837,7 +839,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     onClick={() =>
                       onCopyText(conversation.peerId, peerIdCopyLabel(conversation.scope))
                     }
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 r-inner bg-theme-item hover:bg-theme-item-hover text-[11px] font-mono text-theme-hint hover:text-theme transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 r-inner bg-theme-item hover:bg-theme-item-hover text-[11px] font-mono text-theme-hint hover:text-theme transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     title={`点击复制 ${peerIdCopyLabel(conversation.scope)}: ${conversation.peerId}`}
                   >
                     <span>{shortId(conversation.peerId, 6, 4)}</span>
@@ -846,10 +848,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
 
                 {/* Second line: Live passive window badge + Group botState pills */}
-                <div className="flex items-center gap-1.5 mt-1 flex-wrap min-w-0">
+                <div className="flex items-center gap-1.5 mt-0.5 md:mt-1 min-w-0">
                   {livePassive.available ? (
                     <span
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 r-capsule text-[11px] font-medium whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]"
+                      className="inline-flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2 py-0.5 r-capsule text-[10px] md:text-[11px] font-medium whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]"
                       title={passiveTooltip}
                     >
                       <span className="w-1.5 h-1.5 r-capsule bg-[var(--accent)] animate-pulse shrink-0" />
@@ -866,7 +868,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     </span>
                   ) : (
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 r-capsule text-[11px] font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
+                      className="inline-flex items-center gap-1 px-1.5 md:px-2 py-0.5 r-capsule text-[10px] md:text-[11px] font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
                       title={passiveTooltip}
                     >
                       <Radio size={11} className="text-theme-muted shrink-0" />
@@ -878,7 +880,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     <>
                       {conversation.botState.allowProactiveMsg !== undefined && (
                         <span
-                          className="inline-flex items-center px-1.5 py-0.5 r-capsule text-[10px] font-medium whitespace-nowrap shrink-0 border border-theme-divider bg-theme-item text-theme-secondary"
+                          className="hidden sm:inline-flex items-center px-1.5 py-0.5 r-capsule text-[10px] font-medium whitespace-nowrap shrink-0 border border-theme-divider bg-theme-item text-theme-secondary"
                           title={
                             conversation.botState.allowProactiveMsg
                               ? '群设置允许机器人发送主动推送消息'
@@ -890,7 +892,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                       )}
                       {conversation.botState.recvMsgSetting && (
                         <span
-                          className="inline-flex items-center px-1.5 py-0.5 r-capsule text-[10px] font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
+                          className="hidden sm:inline-flex items-center px-1.5 py-0.5 r-capsule text-[10px] font-medium whitespace-nowrap shrink-0 bg-theme-item text-theme-secondary border border-theme-divider"
                           title={`群消息接收设置：${recvSettingLabel(conversation.botState.recvMsgSetting)}`}
                         >
                           {compactRecvSetting(conversation.botState.recvMsgSetting)}
@@ -903,12 +905,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
 
             {/* Right header action buttons */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 md:gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => void handleRefreshHeaderInfo()}
                 disabled={refreshingInfo}
-                className="p-2 r-inner text-theme-muted hover:text-theme hover:bg-theme-item transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="p-1.5 md:p-2 r-inner text-theme-muted hover:text-theme hover:bg-theme-item transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                 title="刷新会话状态与群信息"
               >
                 <RefreshCw
@@ -920,7 +922,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               <button
                 type="button"
                 onClick={onToggleInfoPanel}
-                className={`p-2 r-inner transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`p-1.5 md:p-2 r-inner transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   showInfoPanel
                     ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
                     : 'text-theme-muted hover:text-theme hover:bg-theme-item'
@@ -930,14 +932,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 <PanelRight size={18} />
               </button>
 
-              {fullscreenButton && onToggleFullscreen && (
+              {!isFullscreen && fullscreenButton && onToggleFullscreen && (
                 <button
                   type="button"
                   onClick={onToggleFullscreen}
-                  className="p-2 r-inner text-theme-muted hover:text-theme hover:bg-theme-item transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  title={isFullscreen ? '退出全屏' : '在新窗口全屏打开'}
+                  className="p-1.5 md:p-2 r-inner text-theme-muted hover:text-theme hover:bg-theme-item transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title="在新窗口全屏打开"
                 >
-                  {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                  <Maximize2 size={17} />
                 </button>
               )}
             </div>
@@ -947,8 +949,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           <div
             ref={parentRef}
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto overflow-x-hidden px-3 md:px-5"
-            style={{ paddingTop: chrome.head + 14, paddingBottom: chrome.foot + 14 }}
+            className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 md:px-5 pt-3 pb-3 md:pt-[var(--chat-head-pad)] md:pb-[var(--chat-foot-pad)] webqq-official-scroll"
+            style={{
+              '--chat-head-pad': `${chrome.head + 14}px`,
+              '--chat-foot-pad': `${chrome.foot + 14}px`,
+            } as React.CSSProperties}
           >
             <div ref={topSentinelRef} className="h-1" />
 
@@ -1067,7 +1072,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <button
               type="button"
               onClick={scrollToBottom}
-              className="absolute right-4 h-8 px-2.5 glass glass-chrome glass-interactive r-capsule flex items-center gap-1 text-xs text-theme-secondary hover:text-theme transition-all z-30 cursor-pointer whitespace-nowrap shrink-0"
+              className="absolute right-3 md:right-4 h-8 px-2.5 glass glass-chrome glass-interactive r-capsule flex items-center gap-1 text-xs text-theme-secondary hover:text-theme transition-all z-20 cursor-pointer whitespace-nowrap shrink-0"
               style={{ bottom: chrome.foot + 14 }}
               title="滚动到底部"
             >
@@ -1080,8 +1085,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </button>
           )}
 
-          {/* Floating Glass Composer */}
-          <div ref={footRef} className="absolute bottom-0 left-0 right-0 z-20">
+          {/* Composer: in-flow on mobile, floating glass bar on desktop */}
+          <div ref={footRef} className="relative shrink-0 md:absolute md:bottom-0 md:left-0 md:right-0 z-30">
             <ChatInput
               ref={chatInputRef}
               botSid={bot.sid}

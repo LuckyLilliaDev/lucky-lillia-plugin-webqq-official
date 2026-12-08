@@ -168,7 +168,7 @@ export const ArkElement: React.FC<ArkElementProps> = ({
         rel="noopener noreferrer"
         aria-label={`打开${card.label}：${card.title}`}
         className={`${className} hover:bg-theme-item-hover transition-colors`}
-        style={{ width: 280 }}
+        style={{ width: 'min(280px, 100%)' }}
         onClick={(event) => event.stopPropagation()}
       >
         {body}
@@ -177,7 +177,7 @@ export const ArkElement: React.FC<ArkElementProps> = ({
   }
 
   return (
-    <div className={className} style={{ width: 280 }}>
+    <div className={className} style={{ width: 'min(280px, 100%)' }}>
       {body}
     </div>
   )

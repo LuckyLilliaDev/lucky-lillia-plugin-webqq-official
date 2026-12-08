@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { OfficialNotification } from '../../../shared/types'
 import { formatMsgTime, shortId } from '../../utils/format'
+import { markScrolling } from '../../utils/scrollbar'
 
 function pickEventVisual(eventType: string): { icon: React.ReactNode; badgeClass: string } {
   const upper = eventType.toUpperCase()
@@ -116,7 +117,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
         {loading && notifications.length === 0 ? (
           <div className="flex items-center justify-center h-32">
             <Loader2 size={20} className="animate-spin text-[var(--accent)]" />

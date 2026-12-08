@@ -5,6 +5,7 @@ import {
   getFaceImageUrl,
   getFaceName,
 } from '../../utils/faceData'
+import { markScrolling } from '../../utils/scrollbar'
 
 export type EmojiPickerTab = 'qq' | 'emoji'
 export type EmojiPickerScope = 'chat' | 'reaction'
@@ -180,10 +181,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   }, [effectiveTab, restoreScrollForTab])
 
   const handleScroll = useCallback(() => {
-    const tab = effectiveTabRef.current
-    if (pendingRestoreTabRef.current === tab) return
     const el = contentRef.current
     if (!el) return
+    markScrolling(el)
+    const tab = effectiveTabRef.current
+    if (pendingRestoreTabRef.current === tab) return
     const current = loadPickerMemory(scope, accountKey)
     savePickerMemory(
       scope,
@@ -298,7 +300,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
           )
         })}
       </div>
-      <div ref={contentRef} onScroll={handleScroll} className="p-2 h-[280px] overflow-y-auto">
+      <div ref={contentRef} onScroll={handleScroll} className="p-2 h-[280px] max-h-[45dvh] overflow-y-auto webqq-official-scroll">
         {visibleRecent.length > 0 && (
           <>
             <div className="text-xs text-theme-hint mb-1">最近使用</div>
@@ -311,7 +313,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                       key={`recent-face-${item.faceId}`}
                       type="button"
                       onClick={() => handleSelectFace(item.faceId!)}
-                      className="w-8 h-8 flex items-center justify-center hover:bg-theme-item rounded transition-colors cursor-pointer"
+                      className="w-full aspect-square max-w-8 mx-auto flex items-center justify-center hover:bg-theme-item rounded transition-colors cursor-pointer"
                       title={name}
                     >
                       <img src={getFaceImageUrl(item.faceId)} alt={name} className="w-6 h-6" />
@@ -324,7 +326,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                       key={`recent-emoji-${item.codePoint}`}
                       type="button"
                       onClick={() => handleSelectEmoji(item.codePoint!, item.char!)}
-                      className="w-8 h-8 flex items-center justify-center hover:bg-theme-item rounded transition-colors text-xl cursor-pointer"
+                      className="w-full aspect-square max-w-8 mx-auto flex items-center justify-center hover:bg-theme-item rounded transition-colors text-xl cursor-pointer"
                       title={item.char}
                     >
                       {item.char}
@@ -347,7 +349,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                     key={faceId}
                     type="button"
                     onClick={() => handleSelectFace(faceId)}
-                    className="w-8 h-8 flex items-center justify-center hover:bg-theme-item rounded transition-colors cursor-pointer"
+                    className="w-full aspect-square max-w-8 mx-auto flex items-center justify-center hover:bg-theme-item rounded transition-colors cursor-pointer"
                     title={name}
                   >
                     <img
@@ -374,7 +376,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   key={codePoint}
                   type="button"
                   onClick={() => handleSelectEmoji(codePoint, char)}
-                  className="w-8 h-8 flex items-center justify-center hover:bg-theme-item rounded transition-colors text-xl cursor-pointer"
+                  className="w-full aspect-square max-w-8 mx-auto flex items-center justify-center hover:bg-theme-item rounded transition-colors text-xl cursor-pointer"
                   title={char}
                 >
                   {char}

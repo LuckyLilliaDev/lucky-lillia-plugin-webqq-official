@@ -210,7 +210,7 @@ const ImageSegment = memo<{
   return (
     <div
       className="relative my-1 r-control overflow-hidden bg-theme-input cursor-zoom-in block w-fit max-w-full group"
-      style={dimensions ? { width: dimensions.width, height: dimensions.height } : undefined}
+      style={dimensions ? { width: dimensions.width, maxWidth: '100%', aspectRatio: `${dimensions.width} / ${dimensions.height}` } : undefined}
       onClick={(e) => {
         e.stopPropagation()
         ctx?.onPreviewImage(resolvedUrl, ctx.allImageUrls.length > 0 ? ctx.allImageUrls : [resolvedUrl])
@@ -226,7 +226,7 @@ const ImageSegment = memo<{
         alt={element.filename || '图片'}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className={`block max-w-[300px] max-h-[220px] w-auto h-auto object-cover transition-opacity ${
+        className={`block max-w-full sm:max-w-[300px] max-h-[220px] w-auto h-auto object-cover transition-opacity ${
           loaded ? 'opacity-100' : 'opacity-0 absolute inset-0'
         }`}
         onDragStart={(e) => {
@@ -311,7 +311,7 @@ const AudioSegment = memo<{
   }, [ctx, element.url, element.localFile])
 
   return (
-    <div className="my-1 flex flex-col gap-1.5 max-w-[300px]" onClick={(e) => e.stopPropagation()}>
+    <div className="my-1 flex flex-col gap-1.5 max-w-full sm:max-w-[300px]" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2 px-2.5 py-1.5 r-control bg-theme-input border border-theme-divider">
         <Volume2 size={15} className="text-[var(--accent)] shrink-0" />
         {audioSrc && !audioError ? (
@@ -319,7 +319,7 @@ const AudioSegment = memo<{
             controls
             preload="none"
             src={audioSrc}
-            className="h-8 w-full min-w-[180px] max-w-[240px]"
+            className="h-8 min-w-0 w-[200px] max-w-full sm:w-full sm:min-w-[180px] sm:max-w-[240px]"
             onError={() => setAudioError(true)}
           />
         ) : (
@@ -383,7 +383,7 @@ const FileSegment = memo<{
 
   if (!downloadUrl) {
     return (
-      <div className="my-1 flex items-center gap-3 px-3 py-2.5 r-control bg-theme-input border border-theme-divider min-w-[210px] max-w-[290px]">
+      <div className="my-1 flex items-center gap-3 px-3 py-2.5 r-control bg-theme-input border border-theme-divider min-w-0 w-[220px] max-w-full sm:w-auto sm:min-w-[210px] sm:max-w-[290px]">
         {content}
       </div>
     )
@@ -396,7 +396,7 @@ const FileSegment = memo<{
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className="my-1 flex items-center gap-3 px-3 py-2.5 r-control bg-theme-input hover:bg-theme-item-hover border border-theme-divider min-w-[210px] max-w-[290px] transition-colors no-underline text-inherit"
+      className="my-1 flex items-center gap-3 px-3 py-2.5 r-control bg-theme-input hover:bg-theme-item-hover border border-theme-divider min-w-0 w-[220px] max-w-full sm:w-auto sm:min-w-[210px] sm:max-w-[290px] transition-colors no-underline text-inherit"
       title={`下载 ${filename}`}
     >
       {content}

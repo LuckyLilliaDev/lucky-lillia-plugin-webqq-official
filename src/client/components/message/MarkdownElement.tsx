@@ -24,7 +24,7 @@ function RichUiCard({ card }: { card: QQCard }) {
   return (
     <span
       className="inline-flex align-middle items-center gap-3 px-3 py-2.5 my-1 r-control bg-theme-input border border-theme-divider min-w-0 max-w-full"
-      style={{ width: 280 }}
+      style={{ width: 'min(280px, 100%)' }}
     >
       <span className="flex-1 min-w-0">
         <span className="block text-xs text-theme-hint mb-1">{card.label}</span>
@@ -340,7 +340,7 @@ export const MarkdownElement: React.FC<MarkdownElementProps> = ({
 
   return (
     <div
-      className="min-w-0 max-w-full overflow-x-auto whitespace-normal text-sm leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+      className="min-w-0 max-w-full overflow-x-auto whitespace-normal text-sm leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 webqq-official-scroll"
       style={{ overflowWrap: 'anywhere' }}
     >
       {renderNodes(nodes, message, interactive)}

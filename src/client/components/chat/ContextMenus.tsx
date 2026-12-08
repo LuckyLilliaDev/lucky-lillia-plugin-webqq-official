@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import {
   AtSign,
   Clock,
@@ -20,6 +19,7 @@ import type {
 import { formatCountdown } from '../../utils/format'
 import { EmojiPicker } from '../message/EmojiPicker'
 import { extractPlainText } from '../message/MessageElements'
+import { Portal } from '../common/Portal'
 
 function useMenuPosition(
   x: number,
@@ -123,8 +123,8 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     return () => document.removeEventListener('keydown', handleKey)
   }, [onClose])
 
-  return createPortal(
-    <>
+  return (
+    <Portal>
       <div
         className="fixed inset-0 z-40"
         onClick={onClose}
@@ -268,8 +268,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
           </>
         )}
       </div>
-    </>,
-    document.body,
+    </Portal>
   )
 }
 
@@ -322,8 +321,8 @@ export const AvatarContextMenu: React.FC<AvatarContextMenuProps> = ({
     return () => document.removeEventListener('keydown', handleKey)
   }, [onClose])
 
-  return createPortal(
-    <>
+  return (
+    <Portal>
       <div
         className="fixed inset-0 z-40"
         onClick={onClose}
@@ -416,8 +415,7 @@ export const AvatarContextMenu: React.FC<AvatarContextMenuProps> = ({
           </>
         )}
       </div>
-    </>,
-    document.body,
+    </Portal>
   )
 }
 
@@ -452,8 +450,8 @@ export const GuildReactionPickerModal: React.FC<GuildReactionPickerModalProps> =
 
   const pos = getCenter()
 
-  return createPortal(
-    <>
+  return (
+    <Portal>
       <div className="fixed inset-0 z-40 scrim" onClick={onClose} />
       <div
         className="fixed z-50 -translate-x-1/2 -translate-y-1/2"
@@ -477,7 +475,6 @@ export const GuildReactionPickerModal: React.FC<GuildReactionPickerModalProps> =
           onClose={onClose}
         />
       </div>
-    </>,
-    document.body,
+    </Portal>
   )
 }

@@ -36,6 +36,7 @@ import type {
   UploadedMedia,
 } from '../../../shared/types'
 import { showToast } from '../../context'
+import { markScrolling } from '../../utils/scrollbar'
 import { getFaceName } from '../../utils/faceData'
 import { formatFileSize, shortId } from '../../utils/format'
 import { EmojiPicker } from '../message/EmojiPicker'
@@ -423,11 +424,11 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
     return (
       <div className="glass-bar hairline-t">
         {/* Reply & Passive Target Bar */}
-        <div className="px-3 md:px-4 py-1.5 hairline-b fill-quiet flex items-center justify-between gap-2 flex-wrap text-xs">
-          <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+        <div className="px-2.5 md:px-4 py-1 md:py-1.5 hairline-b fill-quiet flex items-center justify-between gap-1.5 md:gap-2 flex-wrap text-[11px] md:text-xs">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap min-w-0 flex-1">
             {/* Quoted message chip */}
             {quoteMsg && (
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 r-inner bg-[var(--accent-soft)] border border-[var(--accent-ring)] text-theme max-w-[260px] sm:max-w-[340px]">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 r-inner bg-[var(--accent-soft)] border border-[var(--accent-ring)] text-theme max-w-full sm:max-w-[340px]">
                 <Reply size={12} className="text-[var(--accent)] shrink-0" />
                 <span className="truncate">
                   <span className="font-medium text-[var(--accent)]">
@@ -449,11 +450,11 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
             {/* Active / selected passive target chip */}
             {forceProactive ? (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]"
+                className="inline-flex items-center gap-1 px-1.5 md:px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]"
                 title="已开启强制主动发送，本次消息不会携带 msg_id，消耗官方主动推送额度"
               >
                 <Radio size={12} className="shrink-0" />
-                <span>强制主动发送 · 不携带 msg_id</span>
+                <span>强制主动<span className="hidden sm:inline">发送 · 不携带 msg_id</span></span>
               </span>
             ) : effectivePassiveTarget ? (
               <div ref={targetPickerRef} className="relative inline-flex items-center max-w-full">
@@ -462,7 +463,7 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
                   onClick={() => {
                     if (usableTargets.length > 1) setShowTargetPicker((v) => !v)
                   }}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)] ${
+                  className={`inline-flex items-center gap-1 px-1.5 md:px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)] ${
                     usableTargets.length > 1 ? 'cursor-pointer hover:brightness-110' : 'cursor-default'
                   }`}
                   title={
@@ -473,8 +474,8 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
                 >
                   <Clock size={11} className="shrink-0" />
                   <span className="truncate max-w-[140px] sm:max-w-[200px]">
-                    {pinnedTarget ? '已选 ' : '回复 '}
-                    <span className="font-mono">{shortId(effectivePassiveTarget.msgId, 5, 4)}</span>
+                    {pinnedTarget ? '已选' : '回复'}
+                    <span className="hidden sm:inline font-mono"> {shortId(effectivePassiveTarget.msgId, 5, 4)}</span>
                   </span>
                   <span className="opacity-70">·</span>
                   <span>
@@ -515,7 +516,7 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
                         </button>
                       )}
                     </div>
-                    <div className="max-h-[200px] overflow-y-auto py-0.5">
+                    <div className="max-h-[200px] overflow-y-auto py-0.5 webqq-official-scroll" onScroll={(e) => markScrolling(e.currentTarget)}>
                       {usableTargets.map((item) => {
                         const isSelected = item.msgId === effectivePassiveTarget.msgId
                         const remMs = Math.max(0, item.expiresAt - now)
@@ -553,18 +554,18 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
               </div>
             ) : (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-theme-item border border-theme-divider text-theme-secondary"
+                className="inline-flex items-center gap-1 px-1.5 md:px-2 py-0.5 r-inner whitespace-nowrap shrink-0 bg-theme-item border border-theme-divider text-theme-secondary"
                 title="当前没有处于有效期内的入站消息，将尝试以主动发送模式发出"
               >
                 <Radio size={11} className="text-theme-muted shrink-0" />
-                <span>无可用被动窗口 · 主动发送</span>
+                <span><span className="hidden sm:inline">无可用被动窗口 · </span>主动发送</span>
               </span>
             )}
           </div>
 
           {/* Force proactive toggle pill */}
           <label
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 r-capsule border text-[11px] transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2 py-0.5 r-capsule border text-[11px] transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               forceProactive
                 ? 'bg-[var(--accent-soft)] border-[var(--accent-ring)] text-[var(--accent)] font-medium'
                 : 'bg-theme-input border-theme-divider text-theme-secondary hover:text-theme'
@@ -577,13 +578,13 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
               onChange={(e) => setForceProactive(e.target.checked)}
               className="w-3 h-3 accent-[var(--accent)] cursor-pointer shrink-0"
             />
-            <span>强制主动发送</span>
+            <span>强制主动<span className="hidden sm:inline">发送</span></span>
           </label>
         </div>
 
-        <div className="px-3 md:px-4 pt-1.5 pb-3">
+        <div className="px-2.5 md:px-4 pt-1 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:pb-3">
           {/* Toolbar row */}
-          <div className="flex items-center justify-between gap-2 flex-wrap mb-2 relative">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5 md:mb-2 relative">
             <div className="flex items-center gap-0.5 flex-wrap min-w-0">
               {effectiveMode === 'normal' ? (
                 <>
@@ -811,9 +812,11 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
                   disabled={sending}
                   enableMention={allowMention}
                   placeholder={
-                    isGuild
-                      ? '输入频道消息…（支持粘贴/拖拽图片）'
-                      : '输入消息…（支持 @提及、粘贴/拖拽图片或文件）'
+                    isMobile
+                      ? '输入消息…'
+                      : isGuild
+                        ? '输入频道消息…（支持粘贴/拖拽图片）'
+                        : '输入消息…（支持 @提及、粘贴/拖拽图片或文件）'
                   }
                   onEnter={() => void handleSubmit()}
                   onFileDrop={(file) => void handleUploadFile(file)}
@@ -832,11 +835,12 @@ export const ChatInput = forwardRef<ChatInputRef, ChatInputProps>(
                 />
               )}
 
+              {/* 移动端普通输入直接回车发送，仅在附带待发媒体附件或桌面端时展示发送按钮 */}
               <button
                 type="button"
                 disabled={!canSend}
                 onClick={() => void handleSubmit()}
-                className="p-2.5 gradient-primary text-white r-capsule hover:brightness-105 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed shrink-0 transition-all cursor-pointer"
+                className={`${pendingMedia ? 'flex' : 'hidden md:flex'} items-center justify-center p-2.5 gradient-primary text-white r-capsule hover:brightness-105 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed shrink-0 transition-all cursor-pointer`}
                 title={forceProactive ? '强制主动发送' : '发送消息 (Enter)'}
               >
                 {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
